@@ -5,7 +5,8 @@ Usage: python3 copy_html.py <html> <text>
 wl-copy offers only one type, so this script uses GTK 4 to offer both
 text/html and text/plain. It uses the X11 backend (Xwayland), because GNOME
 lets an X11 program own the clipboard without a focused window, and copies
-the X11 clipboard to Wayland apps. A detached copy of the script keeps
+the X11 clipboard to Wayland apps. In an X11 session, the X11 backend is
+the normal one. GTK 4 needs the package gir1.2-gtk-4.0. A detached copy of the script keeps
 the clipboard until another program copies something.
 """
 
@@ -54,6 +55,8 @@ def copy_html(html, text):
     )
     if proc.stdout.read(1) != b"1":
         error = proc.stderr.read().decode("utf-8", "replace").strip()
+        if "Namespace Gtk not available" in error or "Namespace Gdk not available" in error:
+            error = "GTK 4 is missing. Install gir1.2-gtk-4.0."
         raise RuntimeError(f"Could not copy the link. {error}".strip())
     proc.stdout.close()
     proc.stderr.close()

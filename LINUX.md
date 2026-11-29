@@ -2,7 +2,7 @@
 
 This page tells you how to install the link hotkeys on Linux. The espanso macros are not set up for Linux yet. Issue #49 tracks the Linux work.
 
-The hotkeys use [AutoKey for Wayland](https://daveking.com/autokey-wayland-ppa/), a fork of AutoKey. Upstream AutoKey works only on X11. We tested on Ubuntu 26.04 with GNOME 50 on Wayland.
+On Wayland, the hotkeys use [AutoKey for Wayland](https://daveking.com/autokey-wayland-ppa/), a fork of AutoKey. We tested on Ubuntu 26.04 with GNOME 50 on Wayland. On X11, they use upstream AutoKey from the distribution, for example on Linux Mint 22 with Xfce (issue #60). To find out which one you have, run `echo $XDG_SESSION_TYPE`.
 
 ## Zendesk hotkeys
 
@@ -35,7 +35,9 @@ The hotkeys look in the open Firefox profiles in `~/snap/firefox/common/.mozilla
 
 For a Mozilla Support knowledge base article, the link text starts with `SUMO KB Article: `, ` Help` goes away from the end, `Thunderbird` in the product name becomes `TB`, and the URL loses the locale.
 
-## Install
+## Install on Wayland (GNOME)
+
+For X11, see [Install on X11](#install-on-x11-for-example-linux-mint).
 
 ### 1. Install AutoKey for Wayland and the tools
 
@@ -99,6 +101,31 @@ The link points to the repository, so the hotkeys stay current when you pull. Af
 
 To start AutoKey at each login, open AutoKey, click **Edit > Preferences**, and select **Automatically start AutoKey at login**.
 
+## Install on X11 (for example Linux Mint)
+
+On X11, upstream AutoKey reads and presses keys through the X server, so it needs no GNOME extension, no `input` group, and no `/dev/uinput`.
+
+### 1. Install AutoKey and the tools
+
+```sh
+sudo apt install autokey-gtk xclip libnotify-bin gir1.2-gtk-4.0
+```
+
+`xclip` reads and writes the clipboard, `libnotify-bin` shows the notifications, and `gir1.2-gtk-4.0` copies the rich text link. Linux Mint 22 does not install `xclip` and `gir1.2-gtk-4.0` by default.
+
+### 2. Link the hotkeys
+
+Start AutoKey one time from the app menu, so that it makes its config folder. Then quit it from its icon in the panel. In the root of this repository, run these commands:
+
+```sh
+ln -s "$PWD/linux/autokey/LinksX11" ~/.config/autokey/data/Links
+autokey-gtk &
+```
+
+`LinksX11` has the same scripts as `Links` (the `.py` files are links to them), but its `.json` files use `<super>` for the Super key, and their names start with a dot (`.Zendesk Link.json`, `.folder.json`), because upstream AutoKey reads only these names. Use `ls -A` to see them. After a change to a `.json` file in `linux/autokey/Links/`, make the same change in `linux/autokey/LinksX11/`. `tests/test_links_linux.py` checks this.
+
+If a hotkey does nothing, make sure that the desktop does not use it. In Xfce, look in **Settings > Keyboard > Application Shortcuts** and **Settings > Window Manager > Keyboard**.
+
 ## Troubleshooting
 
 If a hotkey does nothing, start AutoKey from a terminal with the debug log:
@@ -109,9 +136,9 @@ autokey-gtk -v > /tmp/autokey.log 2>&1 &
 
 Press the hotkey, and look for `Script runner executing` and `Script error` in `/tmp/autokey.log`. The log contains every key that you press, also passwords. Quit AutoKey and delete the log after the test, then start AutoKey again without `-v`.
 
-AutoKey calls the Super key `<meta>`. A hotkey with `<super>` in its `.json` file does nothing, and the key goes to the app.
+AutoKey for Wayland calls the Super key `<meta>`. A hotkey with `<super>` in its `.json` file does nothing, and the key goes to the app. Upstream AutoKey on X11 calls it `<super>`, and on X11 `<meta>` is often the Alt key (run `xmodmap -pm`), so the hotkeys of `Links/` become Ctrl+Alt+Z and so on.
 
-If AutoKey cannot press keys, make sure that `id -nG` includes `input`. A new group works only after you log in again.
+On Wayland, if AutoKey cannot press keys, make sure that `id -nG` includes `input`. A new group works only after you log in again.
 
 ## Test
 
@@ -119,4 +146,4 @@ If AutoKey cannot press keys, make sure that `id -nG` includes `input`. A new gr
 uv run --with pytest --with pyperclip pytest tests
 ```
 
-`tests/test_zendesk_link_linux.py`, `tests/test_github_link_linux.py`, and `tests/test_page_link_linux.py` test the link text and the history lookup. The hotkeys need a person to test them, because a terminal cannot select text in another app or focus a browser window.
+`tests/test_zendesk_link_linux.py`, `tests/test_github_link_linux.py`, and `tests/test_page_link_linux.py` test the link text and the history lookup. `tests/test_links_linux.py` tests the choice of the clipboard program and compares `LinksX11` with `Links`. The hotkeys need a person to test them, because a terminal cannot select text in another app or focus a browser window.
