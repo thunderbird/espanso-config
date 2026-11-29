@@ -14,39 +14,95 @@ On error, shows a notification and does not change the selection or the
 clipboard.
 """
 
+import importlib
+import os
+import shutil
 import subprocess
 import time
 
 import page_link
+import x11keys
 from copy_html import copy_html
 
-COPY_TIMEOUT = 0.5
+# The AutoKey scripts reload this module, so reload x11keys too.
+importlib.reload(x11keys)
+
+COPY_TIMEOUT = 1.0
 PASTE_DELAY = 0.3
+
+
+def is_wayland(environ=None):
+    """Return True in a Wayland session, False in an X11 session."""
+    environ = os.environ if environ is None else environ
+    return bool(environ.get("WAYLAND_DISPLAY")) or environ.get("XDG_SESSION_TYPE") == "wayland"
+
+
+def clipboard_commands(wayland):
+    """Return the commands that read, write, and clear the clipboard text.
+
+    Wayland uses wl-clipboard. X11 uses xclip, because wl-copy does not
+    work without a Wayland compositor. xclip cannot clear the clipboard,
+    so "clear" copies an empty text.
+    """
+    if wayland:
+        return {
+            "read": ["wl-paste", "--no-newline", "--type", "text/plain;charset=utf-8"],
+            "write": ["wl-copy", "--type", "text/plain;charset=utf-8"],
+            "clear": ["wl-copy", "--clear"],
+        }
+    return {
+        "read": ["xclip", "-selection", "clipboard", "-out", "-target", "UTF8_STRING"],
+        "write": ["xclip", "-selection", "clipboard", "-in"],
+        "clear": ["xclip", "-selection", "clipboard", "-in"],
+    }
+
+
+def missing_clipboard_tool():
+    """Return the name of the missing clipboard program, or None."""
+    program = clipboard_commands(is_wayland())["read"][0]
+    return None if shutil.which(program) else program
 
 
 def read_clipboard():
     """Return the clipboard text, or "" if the clipboard has no text."""
-    result = subprocess.run(
-        ["wl-paste", "--no-newline", "--type", "text/plain;charset=utf-8"],
-        capture_output=True,
-    )
+    result = subprocess.run(clipboard_commands(is_wayland())["read"], capture_output=True)
     if result.returncode != 0:
         return ""
     return result.stdout.decode("utf-8", "replace")
 
 
 def write_clipboard(text):
-    subprocess.run(["wl-copy", "--type", "text/plain;charset=utf-8", "--", text], check=True)
+    # xclip keeps a background process that owns the clipboard, so its
+    # output must not go to a pipe that subprocess waits for.
+    subprocess.run(
+        clipboard_commands(is_wayland())["write"], input=text.encode("utf-8"),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+    )
 
 
 def clear_clipboard():
-    subprocess.run(["wl-copy", "--clear"], check=True)
+    subprocess.run(
+        clipboard_commands(is_wayland())["clear"], input=b"",
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+    )
+
+
+def send_ctrl_key(keyboard, key):
+    """Press Ctrl+key in the active app.
+
+    On X11, AutoKey sends synthetic key events, which VS Code ignores, so
+    x11keys presses the keys with XTest.
+    """
+    if is_wayland():
+        keyboard.send_keys(f"<ctrl>+{key}")
+    else:
+        x11keys.send_ctrl_key(key)
 
 
 def copy_selection(keyboard):
     """Copy the selection with Ctrl+C and return it, or "" if nothing is selected."""
     clear_clipboard()
-    keyboard.send_keys("<ctrl>+c")
+    send_ctrl_key(keyboard, "c")
     deadline = time.monotonic() + COPY_TIMEOUT
     while time.monotonic() < deadline:
         text = read_clipboard()
@@ -61,6 +117,10 @@ def notify(message):
 
 
 def link_hotkey(make_links, mode, keyboard):
+    missing = missing_clipboard_tool()
+    if missing:
+        notify(f"Error: {missing} is not installed. See LINUX.md.")
+        return
     old_text = read_clipboard()
     selection = copy_selection(keyboard)
     from_clipboard = not selection.strip()
@@ -74,7 +134,7 @@ def link_hotkey(make_links, mode, keyboard):
             notify(f"Copied {links['markdown']}\nPress Ctrl+V.")
         else:
             write_clipboard(links["markdown"])
-            keyboard.send_keys("<ctrl>+v")
+            send_ctrl_key(keyboard, "v")
             # Give the app time to read the clipboard before it changes back.
             time.sleep(PASTE_DELAY)
             restore(old_text)
@@ -91,6 +151,10 @@ def page_hotkey(mode, window):
     link as plain text. On error, shows a notification and does not change
     the clipboard.
     """
+    missing = missing_clipboard_tool()
+    if missing and mode != "html":
+        notify(f"Error: {missing} is not installed. See LINUX.md.")
+        return
     try:
         title, url = page_link.page_from_window(window.get_active_class(), window.get_active_title())
         links = page_link.page_links(title, url)
