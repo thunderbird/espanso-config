@@ -27,7 +27,7 @@ from copy_html import copy_html
 # The AutoKey scripts reload this module, so reload x11keys too.
 importlib.reload(x11keys)
 
-COPY_TIMEOUT = 0.5
+COPY_TIMEOUT = 1.0
 PASTE_DELAY = 0.3
 
 
