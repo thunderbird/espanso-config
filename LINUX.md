@@ -124,6 +124,8 @@ autokey-gtk &
 
 `LinksX11` has the same scripts as `Links` (the `.py` files are links to them), but its `.json` files use `<super>` for the Super key, and their names start with a dot (`.Zendesk Link.json`, `.folder.json`), because upstream AutoKey reads only these names. Use `ls -A` to see them. After a change to a `.json` file in `linux/autokey/Links/`, make the same change in `linux/autokey/LinksX11/`. `tests/test_links_linux.py` checks this.
 
+If a hotkey does nothing after `git pull` or a branch change, quit AutoKey and start it again. If git deletes and adds the hotkey files while AutoKey runs, AutoKey drops the hotkeys and does not load them again.
+
 If a hotkey does nothing, make sure that the desktop does not use it. In Xfce, look in **Settings > Keyboard > Application Shortcuts** and **Settings > Window Manager > Keyboard**.
 
 ## Troubleshooting
