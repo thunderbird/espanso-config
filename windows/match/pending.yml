@@ -1,0 +1,5 @@
+# Type ":pending" to get support ticket pending text.
+# match/pending.yml has the same content.
+matches:
+  - trigger: ":pending"
+    replace: "It looks like this is fixed. Therefore I am setting this support ticket thread to close in a few days. If there are further issues about this ticket thread, please reply to re-open. For other issues, please create a new support ticket thread."
