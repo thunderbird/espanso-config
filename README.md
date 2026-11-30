@@ -209,6 +209,8 @@ To add the key, quit Firefox and run this command:
 defaults write org.mozilla.firefox NSUserKeyEquivalents -dict-add "Firefox View" '@^v'
 ```
 
+Each Firefox version has its own App Shortcuts. For Firefox Nightly, run the command again with `org.mozilla.nightly`, and for Firefox Developer Edition, with `org.mozilla.firefoxdeveloperedition`. To find the name of another version, run `osascript -e 'id of app "Firefox Beta"'` with the name of the app.
+
 Then start Firefox. To remove the key, run `defaults delete org.mozilla.firefox NSUserKeyEquivalents`. This command also removes your other Firefox App Shortcuts.
 
 You can also add the key in System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts. Select Firefox, type the menu title `Firefox View`, and press Control-Command-V. If Firefox uses a language other than English, use the menu title in that language.
