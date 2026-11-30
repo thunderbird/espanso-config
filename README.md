@@ -209,7 +209,7 @@ To add the key, quit Firefox and run this command:
 defaults write org.mozilla.firefox NSUserKeyEquivalents -dict-add "Firefox View" '@^v'
 ```
 
-Each Firefox version has its own App Shortcuts. For Firefox Nightly, run the command again with `org.mozilla.nightly`, and for Firefox Developer Edition, with `org.mozilla.firefoxdeveloperedition`. To find the name of another version, run `osascript -e 'id of app "Firefox Beta"'` with the name of the app.
+Each Firefox version has its own App Shortcuts. For Firefox Nightly, run the command again with `org.mozilla.nightly`, and for Firefox Developer Edition, with `org.mozilla.firefoxdeveloperedition`. Firefox Beta uses `org.mozilla.firefox`, as Firefox does, so the first command is enough for it. Firefox Beta installs as `Firefox.app`. To find the name of another version, run `defaults read "/Applications/<folder>/<app>.app/Contents/Info.plist" CFBundleIdentifier` with the path of the app.
 
 Then start Firefox. To remove the key, run `defaults delete org.mozilla.firefox NSUserKeyEquivalents`. This command also removes your other Firefox App Shortcuts.
 
