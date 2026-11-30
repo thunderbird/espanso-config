@@ -199,6 +199,22 @@ To make a page Quick Action by hand, set the Quick Action to receive no input. A
 uv run macos/shortcuts/build_shortcuts.py
 ```
 
+## macOS: Control-Command-V opens Firefox View in Firefox
+
+In Firefox, press Control-Command-V to open Firefox View. The key works only in Firefox. It is a macOS App Shortcut for the Firefox menu item Tools > Firefox View, so it does not use espanso, uv, Python, or a Quick Action.
+
+To add the key, quit Firefox and run this command:
+
+```sh
+defaults write org.mozilla.firefox NSUserKeyEquivalents -dict-add "Firefox View" '@^v'
+```
+
+Each Firefox version has its own App Shortcuts. For Firefox Nightly, run the command again with `org.mozilla.nightly`, and for Firefox Developer Edition, with `org.mozilla.firefoxdeveloperedition`. Firefox Beta uses `org.mozilla.firefox`, as Firefox does, so the first command is enough for it. Firefox Beta installs as `Firefox.app`. To find the name of another version, run `defaults read "/Applications/<folder>/<app>.app/Contents/Info.plist" CFBundleIdentifier` with the path of the app.
+
+Then start Firefox. To remove the key, run `defaults delete org.mozilla.firefox NSUserKeyEquivalents`. This command also removes your other Firefox App Shortcuts.
+
+You can also add the key in System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts. Select Firefox, type the menu title `Firefox View`, and press Control-Command-V. If Firefox uses a language other than English, use the menu title in that language.
+
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/). The scripts declare their dependencies inline, and uv installs them on the first run.
