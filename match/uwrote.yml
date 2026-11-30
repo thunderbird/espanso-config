@@ -1,0 +1,12 @@
+# Copy text and type ":uwrote". The trigger expands to "You wrote:" and the
+# clipboard text, with "> " at the start of each line, as in an email quote.
+# The clipboard does not change.
+matches:
+  - trigger: ":uwrote"
+    replace: "{{output}}"
+    vars:
+      - name: output
+        type: shell
+        params:
+          # Espanso sets $CONFIG to its configuration folder. %CONFIG% works only in "script" vars.
+          cmd: 'sh "$CONFIG/scripts/run_uv_script.sh" quote_clipboard.py'

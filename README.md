@@ -72,6 +72,17 @@ Type `:warmclose`. The trigger expands to one of these closings, chosen at rando
 - `As always, we're grateful for your support of Thundermail.`
 - `We're always grateful for those who support Thundermail.`
 
+## `:uwrote`: quote the clipboard
+
+Copy text, then type `:uwrote`. The trigger expands to `You wrote:` and the copied text, with `> ` at the start of each line, as in an email quote. An empty line gets only `>`. The clipboard does not change. For example:
+
+```
+You wrote:
+> The app crashes at startup.
+>
+> It started after the update.
+```
+
 ## HTML links in Zendesk
 
 In Zendesk, `:ghl`, `:zdl`, and `:bugl` expand to HTML links instead of Markdown. Espanso finds Zendesk by the window title and the program, so the browser tab title must contain "Zendesk", and the browser must be Firefox, Chrome, Edge, or Safari. Other apps, for example VS Code, always get Markdown, also if their window title contains "Zendesk". To add another HTML app, add a configuration file like `config/zendesk.yml` with a different `filter_title`.
@@ -201,11 +212,11 @@ Run these commands from the root of this repository:
 CONFIG="$(espanso path config)"
 mkdir -p "$CONFIG/scripts"
 for f in scripts/run_uv_script.sh scripts/gh_issue_link.py scripts/zd_ticket_link.py \
-  scripts/bugzilla_link.py \
+  scripts/bugzilla_link.py scripts/quote_clipboard.py \
   match/gh_issue_link.yml match/gh_issue_html.yml \
   match/zd_ticket_link.yml match/zd_ticket_html.yml \
   match/bugzilla_link.yml match/bugzilla_html.yml match/_zendesk_html.yml \
-  match/hamburger.yml match/warmgreet.yml match/warmclose.yml \
+  match/hamburger.yml match/warmgreet.yml match/warmclose.yml match/uwrote.yml \
   config/zendesk.yml; do
   ln -s "$PWD/$f" "$CONFIG/$f"
 done
