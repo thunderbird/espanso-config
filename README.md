@@ -83,6 +83,16 @@ You wrote:
 > It started after the update.
 ```
 
+## `:closing`: support ticket closing text
+
+Type `:closing`. The trigger expands to this text:
+
+```
+Thanks for confirming this is fixed. Closing this support ticket thread. If there are further issues about this ticket thread, please reply to re-open. For other issues, please create a new support ticket thread.
+```
+
+The trigger does not use the clipboard, uv, or Python.
+
 ## HTML links in Zendesk
 
 In Zendesk, `:ghl`, `:zdl`, and `:bugl` expand to HTML links instead of Markdown. Espanso finds Zendesk by the window title and the program, so the browser tab title must contain "Zendesk", and the browser must be Firefox, Chrome, Edge, or Safari. Other apps, for example VS Code, always get Markdown, also if their window title contains "Zendesk". To add another HTML app, add a configuration file like `config/zendesk.yml` with a different `filter_title`.
@@ -232,7 +242,7 @@ for f in scripts/run_uv_script.sh scripts/gh_issue_link.py scripts/zd_ticket_lin
   match/gh_issue_link.yml match/gh_issue_html.yml \
   match/zd_ticket_link.yml match/zd_ticket_html.yml \
   match/bugzilla_link.yml match/bugzilla_html.yml match/_zendesk_html.yml \
-  match/hamburger.yml match/warmgreet.yml match/warmclose.yml match/uwrote.yml \
+  match/hamburger.yml match/warmgreet.yml match/warmclose.yml match/uwrote.yml match/closing.yml \
   config/zendesk.yml; do
   ln -s "$PWD/$f" "$CONFIG/$f"
 done

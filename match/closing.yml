@@ -1,0 +1,5 @@
+# Type ":closing" to get support ticket closing text.
+# windows/match/closing.yml has the same content.
+matches:
+  - trigger: ":closing"
+    replace: "Thanks for confirming this is fixed. Closing this support ticket thread. If there are further issues about this ticket thread, please reply to re-open. For other issues, please create a new support ticket thread."
