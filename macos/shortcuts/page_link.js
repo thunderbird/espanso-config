@@ -62,6 +62,14 @@ function frontBundleId() {
   return ObjC.unwrap($.NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier);
 }
 
+// Gives the path of the front app. Firefox Beta can run at the same time as
+// Firefox, with the same bundle ID, and Application(bundleId) then gives the
+// copy that started first. The path gives the copy in front.
+function frontAppPath() {
+  const url = $.NSWorkspace.sharedWorkspace.frontmostApplication.bundleURL;
+  return url.isNil() ? "" : ObjC.unwrap(url.path);
+}
+
 function chromeTab(bundleId) {
   const app = Application(bundleId);
   if (!app.windows.length) {
@@ -158,8 +166,8 @@ function firefoxHistoryUrl(titles) {
 // Firefox gives the window title with AppleScript, but not the URL, so the
 // script finds the URL in the Firefox history. A private window has no
 // history.
-function firefoxTab(bundleId) {
-  const app = Application(bundleId);
+function firefoxTab(bundleId, appPath) {
+  const app = Application(appPath || bundleId);
   if (!app.windows.length) {
     throw new Error("Firefox has no open window");
   }
@@ -180,7 +188,7 @@ function pageTab(browser) {
     return chromeTab(bundleId);
   }
   if (FIREFOX_IDS.includes(bundleId)) {
-    return firefoxTab(bundleId);
+    return firefoxTab(bundleId, browser ? "" : frontAppPath());
   }
   throw new Error(`the front app is not Firefox, Safari, or Chrome: ${bundleId}`);
 }
